@@ -1,0 +1,100 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, Route, Routes } from "react-router-dom";
+import { restoreSession } from "./features/auth/authApi";
+import ProtectedRoute from "./components/ProtectedRoute";
+import PublicRoute from "./components/PublicRoute";
+import LoginPage from "./features/auth/pages/LoginPage";
+import RegisterPage from "./features/auth/pages/RegisterPage";
+import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
+import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
+import { StudentHome, TutorHome, AdminHome } from "./pages/RoleHomes";
+import Landing from "./pages/Landing";
+
+// function Landing() {
+//   return (
+//     <div className="p-8">
+//       <h1 className="font-display text-3xl font-bold text-forest">
+//         Landing (Day 6)
+//       </h1>
+//       <div className="mt-4 flex gap-4 text-sm font-semibold text-primary">
+//         <Link to="/login">Log in</Link>
+//         <Link to="/register">Start Learning</Link>
+//         <Link to="/teach/login">Teach on Lumora</Link>
+//       </div>
+//     </div>
+//   );
+// }
+
+function NotFound() {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+      <h1 className="font-display text-4xl font-bold text-forest">
+        Page not found
+      </h1>
+      <Link to="/" className="font-semibold text-primary">
+        Back to home
+      </Link>
+    </div>
+  );
+}
+
+export default function App() {
+  const dispatch = useDispatch();
+  const isAuthChecked = useSelector((state) => state.auth.isAuthChecked);
+
+  useEffect(() => {
+    dispatch(restoreSession());
+  }, [dispatch]);
+
+  // If the browser restores a cached page (Back after leaving the site), reload it
+  useEffect(() => {
+    const onPageShow = (event) => {
+      if (event.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  if (!isAuthChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-muted">
+        Loading…
+      </div>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+
+      <Route element={<PublicRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      </Route>
+
+      <Route element={<PublicRoute prefer="tutor" />}>
+        <Route path="/teach/login" element={<LoginPage variant="tutor" />} />
+        <Route
+          path="/teach/register"
+          element={<RegisterPage variant="tutor" />}
+        />
+      </Route>
+
+      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
+      <Route element={<ProtectedRoute roles={["student"]} />}>
+        <Route path="/student" element={<StudentHome />} />
+      </Route>
+      <Route element={<ProtectedRoute roles={["tutor"]} />}>
+        <Route path="/tutor" element={<TutorHome />} />
+      </Route>
+      <Route element={<ProtectedRoute roles={["admin"]} />}>
+        <Route path="/admin" element={<AdminHome />} />
+      </Route>
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}

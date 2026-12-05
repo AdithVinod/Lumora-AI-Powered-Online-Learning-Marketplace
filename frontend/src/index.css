@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand */
+  --color-primary: #168568;        /* Primary Emerald: buttons, links, active states */
+  --color-forest: #123C35;         /* Deep Forest: headings, dark sections */
+  --color-gold: #D9A85B;           /* Warm Gold: premium accents, highlights */
+
+  /* Surfaces */
+  --color-ivory: #F8F7F0;          /* Background Ivory: main page background */
+  --color-surface: #FFFFFF;        /* Surface White: cards, forms, modals */
+  --color-mint: #DCEBE3;           /* Soft Mint: secondary backgrounds */
+  --color-primary-light: #E5F3EC;  /* Light Emerald: hover states, highlights */
+
+  /* Text and lines */
+  --color-ink: #203A34;            /* Primary Text */
+  --color-muted: #71817A;          /* Secondary Text */
+  --color-line: #E4E8DF;           /* Borders */
+
+  /* Fonts */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
