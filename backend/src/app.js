@@ -5,11 +5,18 @@ import cookieParser from 'cookie-parser';
 import authRoutes from './routes/authRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import chatRoutes from './routes/chatRoutes.js';
+import categoryRoutes from "./routes/categoryRoutes.js";
+import adminUserRoutes from './routes/adminUserRoutes.js';
+import adminTutorRoutes from './routes/adminTutorRoutes.js';
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
+app.use("/api/admin/categories", categoryRoutes);
+app.use('/api/admin/users', adminUserRoutes);
+app.use('/api/admin/tutors', adminTutorRoutes);
+
 app.use(cookieParser());
 
 app.use('/api', (req, res, next) => {

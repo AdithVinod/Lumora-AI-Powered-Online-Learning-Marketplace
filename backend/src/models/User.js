@@ -38,6 +38,7 @@ const userSchema = new mongoose.Schema(
       default: 'active',
     },
     avatar: { type: String, default: '' },
+    categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
     refreshTokenHash: { type: String, select: false, index: true },

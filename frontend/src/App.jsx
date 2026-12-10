@@ -8,8 +8,12 @@ import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
 import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
-import { StudentHome, TutorHome, AdminHome } from "./pages/RoleHomes";
+import { StudentHome, TutorHome } from "./pages/RoleHomes";
 import Landing from "./pages/Landing";
+import AdminLayout from "./features/admin/AdminLayout";
+import AdminDashboard from "./features/admin/AdminDashboard";
+import AdminCategories from "./features/admin/AdminCategories";
+import AdminUsers from "./features/admin/AdminUsers";
 
 // function Landing() {
 //   return (
@@ -70,12 +74,15 @@ export default function App() {
 
       <Route element={<PublicRoute />}>
         <Route path="/login" element={<LoginPage />} />
+
         <Route path="/register" element={<RegisterPage />} />
+
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
 
       <Route element={<PublicRoute prefer="tutor" />}>
         <Route path="/teach/login" element={<LoginPage variant="tutor" />} />
+
         <Route
           path="/teach/register"
           element={<RegisterPage variant="tutor" />}
@@ -87,11 +94,17 @@ export default function App() {
       <Route element={<ProtectedRoute roles={["student"]} />}>
         <Route path="/student" element={<StudentHome />} />
       </Route>
+
       <Route element={<ProtectedRoute roles={["tutor"]} />}>
         <Route path="/tutor" element={<TutorHome />} />
       </Route>
+
       <Route element={<ProtectedRoute roles={["admin"]} />}>
-        <Route path="/admin" element={<AdminHome />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="users" element={<AdminUsers />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />
