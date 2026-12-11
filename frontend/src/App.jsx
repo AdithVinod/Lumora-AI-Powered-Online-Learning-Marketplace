@@ -14,6 +14,7 @@ import AdminLayout from "./features/admin/AdminLayout";
 import AdminDashboard from "./features/admin/AdminDashboard";
 import AdminCategories from "./features/admin/AdminCategories";
 import AdminUsers from "./features/admin/AdminUsers";
+import AdminTutors from "./features/admin/AdminTutors";
 
 // function Landing() {
 //   return (
@@ -104,6 +105,7 @@ export default function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="users" element={<AdminUsers />} />
+          <Route path="tutors" element={<AdminTutors />} />
         </Route>
       </Route>
 

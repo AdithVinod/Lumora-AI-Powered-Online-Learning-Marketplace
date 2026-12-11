@@ -1,5 +1,8 @@
-import { useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ImagePlus, X } from "lucide-react";
+
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 // Same rules as the backend schema. The backend still re-checks everything.
 const validate = ({ name, description }) => {
@@ -22,13 +25,38 @@ export default function CategoryModal({ category, onSubmit, onClose }) {
     name: category?.name ?? "",
     description: category?.description ?? "",
   });
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(category?.image?.url || "");
+  const [imageError, setImageError] = useState("");
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Free the temporary preview URL when it changes or the modal closes
+  useEffect(() => {
+    return () => {
+      if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
   const change = (e) => {
     setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
     setErrors((er) => ({ ...er, [e.target.name]: undefined }));
+  };
+
+  const pickImage = (e) => {
+    const picked = e.target.files?.[0];
+    e.target.value = ""; // lets the same file be chosen again
+    if (!picked) return;
+    if (!IMAGE_TYPES.includes(picked.type)) {
+      return setImageError("Only JPG, PNG or WEBP images are allowed");
+    }
+    if (picked.size > MAX_IMAGE_BYTES) {
+      return setImageError("Image must be 2 MB or smaller");
+    }
+    setImageError("");
+    setFile(picked);
+    setPreview(URL.createObjectURL(picked));
   };
 
   const submit = async (e) => {
@@ -40,10 +68,10 @@ export default function CategoryModal({ category, onSubmit, onClose }) {
     setSaving(true);
     setServerError("");
     try {
-      await onSubmit({
-        name: values.name.trim(),
-        description: values.description.trim(),
-      });
+      await onSubmit(
+        { name: values.name.trim(), description: values.description.trim() },
+        file,
+      );
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");
       setSaving(false);
@@ -59,7 +87,7 @@ export default function CategoryModal({ category, onSubmit, onClose }) {
         onSubmit={submit}
         noValidate
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[92vh] w-full max-w-md space-y-4 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold text-[#123C35]">
@@ -68,6 +96,42 @@ export default function CategoryModal({ category, onSubmit, onClose }) {
           <button type="button" onClick={onClose} aria-label="Close">
             <X size={20} />
           </button>
+        </div>
+
+        <div>
+          <span className="mb-1 block text-sm font-semibold">
+            Image (optional)
+          </span>
+          <label className="flex cursor-pointer items-center gap-4 rounded-xl border border-dashed border-[#168568]/50 bg-[#F8F7F0] p-3 hover:bg-[#E5F3EC]">
+            {preview ? (
+              <img
+                src={preview}
+                alt="Preview"
+                className="h-16 w-16 rounded-lg object-cover"
+              />
+            ) : (
+              <span className="grid h-16 w-16 place-items-center rounded-lg bg-white text-[#168568]">
+                <ImagePlus />
+              </span>
+            )}
+            <span className="text-sm">
+              <span className="font-semibold text-[#123C35]">
+                {preview ? "Change image" : "Choose an image"}
+              </span>
+              <span className="block text-xs text-[#71817A]">
+                JPG, PNG or WEBP, up to 2 MB
+              </span>
+            </span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={pickImage}
+              className="sr-only"
+            />
+          </label>
+          {imageError && (
+            <p className="mt-1 text-xs text-red-600">{imageError}</p>
+          )}
         </div>
 
         <div>

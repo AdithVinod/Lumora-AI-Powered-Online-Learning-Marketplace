@@ -24,7 +24,7 @@ import { logoutUser } from "../auth/authApi";
 const NAV = [
   { label: "Admin Dashboard", icon: LayoutDashboard, to: "/admin" },
   { label: "User Management", icon: Users, to: "/admin/users" },
-  { label: "Instructor Management", icon: BadgeCheck },
+  { label: "Instructor Management", icon: BadgeCheck, to: "/admin/tutors" },
   { label: "Course Management", icon: BookOpen },
   { label: "Course Approvals", icon: Gavel },
   { label: "Category Management", icon: Shapes, to: "/admin/categories" },

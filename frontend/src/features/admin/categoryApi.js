@@ -18,3 +18,10 @@ export const updateCategory = async (id, payload) => {
 export const deleteCategory = async (id) => {
   await api.delete(`/admin/categories/${id}`);
 };
+
+export const uploadCategoryImage = async (id, file) => {
+  const form = new FormData();
+  form.append("image", file); // field name must match upload.single('image')
+  const { data } = await api.put(`/admin/categories/${id}/image`, form);
+  return data.category;
+};

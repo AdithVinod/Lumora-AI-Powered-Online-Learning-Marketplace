@@ -13,6 +13,7 @@ import {
   createCategory,
   updateCategory,
   deleteCategory,
+  uploadCategoryImage,
 } from "./categoryApi";
 import CategoryModal from "./CategoryModal";
 
@@ -52,19 +53,33 @@ export default function AdminCategories() {
 
   const activeCount = categories.filter((c) => c.isActive).length;
 
-  // Throws on failure so the modal can show the server's message.
-  const save = async (payload) => {
-    if (modal.category) {
-      const updated = await updateCategory(modal.category._id, payload);
-      setCategories((list) =>
-        list.map((c) => (c._id === updated._id ? updated : c)),
-      );
-    } else {
-      const created = await createCategory(payload);
-      setCategories((list) =>
-        [...list, created].sort((a, b) => a.name.localeCompare(b.name)),
-      );
+  // Throws if the text fields fail, so the modal can show the server's message.
+  // An image failure after that does not undo the saved category.
+  const save = async (payload, file) => {
+    let saved = modal.category
+      ? await updateCategory(modal.category._id, payload)
+      : await createCategory(payload);
+
+    let imageFailed = false;
+    if (file) {
+      try {
+        saved = await uploadCategoryImage(saved._id, file);
+      } catch {
+        imageFailed = true;
+      }
     }
+
+    setCategories((list) => {
+      const exists = list.some((c) => c._id === saved._id);
+      const next = exists
+        ? list.map((c) => (c._id === saved._id ? saved : c))
+        : [...list, saved];
+      return next.sort((a, b) => a.name.localeCompare(b.name));
+    });
+    if (imageFailed)
+      setError(
+        "Category saved, but the image upload failed. Edit the category to try again.",
+      );
     setModal(null);
   };
 
@@ -169,7 +184,22 @@ export default function AdminCategories() {
               <tbody>
                 {visible.map((c) => (
                   <tr key={c._id} className="border-t border-[#E4E8DF]">
-                    <td className="px-4 py-3 font-bold">{c.name}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {c.image?.url ? (
+                          <img
+                            src={c.image.url}
+                            alt=""
+                            className="h-10 w-10 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <span className="grid h-10 w-10 place-items-center rounded-lg bg-[#E5F3EC] text-[#168568]">
+                            <Shapes size={18} />
+                          </span>
+                        )}
+                        <span className="font-bold">{c.name}</span>
+                      </div>
+                    </td>
                     <td className="max-w-xs truncate px-4 text-[#71817A]">
                       {c.description || "—"}
                     </td>

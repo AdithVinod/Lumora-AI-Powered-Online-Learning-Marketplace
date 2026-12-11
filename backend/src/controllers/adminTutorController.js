@@ -63,7 +63,7 @@ export const setTutorCategories = async (req, res, next) => {
     const tutor = await User.findOneAndUpdate(
       { _id: id, roles: 'tutor' },
       { categories: ids },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .select(TUTOR_FIELDS)
       .populate('categories', 'name');

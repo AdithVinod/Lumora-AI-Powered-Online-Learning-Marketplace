@@ -8,6 +8,8 @@ import chatRoutes from './routes/chatRoutes.js';
 import categoryRoutes from "./routes/categoryRoutes.js";
 import adminUserRoutes from './routes/adminUserRoutes.js';
 import adminTutorRoutes from './routes/adminTutorRoutes.js';
+import tutorRoutes from './routes/tutorRoutes.js';
+
 
 const app = express();
 
@@ -16,6 +18,8 @@ app.use(express.json());
 app.use("/api/admin/categories", categoryRoutes);
 app.use('/api/admin/users', adminUserRoutes);
 app.use('/api/admin/tutors', adminTutorRoutes);
+app.use('/api/tutor', tutorRoutes);
+
 
 app.use(cookieParser());
 

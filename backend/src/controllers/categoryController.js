@@ -1,4 +1,7 @@
 import Category from "../models/Category.js";
+import { uploadBuffer, deleteImage } from '../utils/cloudinaryUpload.js';
+import Course from "../models/Course.js";
+import User from "../models/User.js";
 
 export const createCategory = async (req, res) => {
   try {
@@ -60,17 +63,51 @@ export const updateCategory = async (req, res) => {
 
 export const deleteCategory = async (req, res) => {
   try {
-    // TODO (Day 3): block deletion if any course uses this category
+    if (await Course.exists({ category: req.params.id })) {
+      return res
+        .status(409)
+        .json({ message: 'This category has courses and cannot be deleted. Hide it instead.' });
+    }
+
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) {
-      return res.status(404).json({ message: "Category not found" });
+      return res.status(404).json({ message: 'Category not found' });
     }
-    res.json({ message: "Category deleted" });
+
+    // Remove the dead id from any tutor who had it
+    await User.updateMany({ categories: category._id }, { $pull: { categories: category._id } });
+    await deleteImage(category.image?.publicId);
+
+    res.json({ message: 'Category deleted' });
   } catch (error) {
-    if (error.name === "CastError") {
-      return res.status(400).json({ message: "Invalid category id" });
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid category id' });
     }
     console.error(error);
-    res.status(500).json({ message: "Something went wrong" });
+    res.status(500).json({ message: 'Something went wrong' });
+  }
+};
+
+export const uploadCategoryImage = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Please choose an image' });
+    }
+
+    const category = await Category.findById(req.params.id);
+    if (!category) return res.status(404).json({ message: 'Category not found' });
+
+    const oldPublicId = category.image?.publicId;
+    category.image = await uploadBuffer(req.file.buffer, 'categories');
+    await category.save();
+    await deleteImage(oldPublicId); // only after the new one is safely saved
+
+    res.json({ category });
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid category id' });
+    }
+    console.error(error);
+    res.status(500).json({ message: 'Image upload failed' });
   }
 };
