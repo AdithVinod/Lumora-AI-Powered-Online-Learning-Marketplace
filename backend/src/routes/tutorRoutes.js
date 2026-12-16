@@ -10,6 +10,7 @@ import {
   submitCourse,
   uploadThumbnail,
   deleteCourse,
+  getMyCourseStats
 } from '../controllers/tutorCourseController.js';
 
 const router = Router();
@@ -18,6 +19,7 @@ router.use(protect, authorize('tutor'));
 
 router.get('/categories', getMyCategories);
 router.route('/courses').get(getMyCourses).post(createCourse);
+router.get('/courses/stats', getMyCourseStats);
 router
   .route('/courses/:id')
   .get(getMyCourse)

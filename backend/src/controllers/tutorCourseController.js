@@ -218,3 +218,19 @@ export const deleteCourse = async (req, res) => {
     sendError(res, error);
   }
 };
+
+export const getMyCourseStats = async (req, res) => {
+  try {
+    const rows = await Course.aggregate([
+      { $match: { tutor: req.user._id } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]);
+    const stats = { draft: 0, pending: 0, approved: 0, rejected: 0 };
+    rows.forEach((r) => {
+      stats[r._id] = r.count;
+    });
+    res.json({ stats });
+  } catch (error) {
+    sendError(res, error);
+  }
+};

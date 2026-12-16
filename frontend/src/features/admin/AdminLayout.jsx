@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, Outlet } from "react-router-dom";
+import { fetchCourseStats } from "./adminCourseApi";
 import {
   LayoutDashboard,
   Users,
@@ -25,8 +26,13 @@ const NAV = [
   { label: "Admin Dashboard", icon: LayoutDashboard, to: "/admin" },
   { label: "User Management", icon: Users, to: "/admin/users" },
   { label: "Instructor Management", icon: BadgeCheck, to: "/admin/tutors" },
-  { label: "Course Management", icon: BookOpen },
-  { label: "Course Approvals", icon: Gavel },
+  { label: "Course Management", icon: BookOpen, to: "/admin/courses" },
+  {
+    label: "Course Approvals",
+    icon: Gavel,
+    to: "/admin/approvals",
+    badge: true,
+  },
   { label: "Category Management", icon: Shapes, to: "/admin/categories" },
   { label: "Reviews & Reports", icon: Flag },
   { label: "Transactions", icon: Banknote },
@@ -41,6 +47,19 @@ const base =
 
 export default function AdminLayout() {
   const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(0);
+
+  // Pages call this after approving or rejecting to update the sidebar badge
+  const refreshStats = useCallback(() => {
+    fetchCourseStats()
+      .then((s) => setPending(s.pending))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    refreshStats();
+  }, [refreshStats]);
+
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   const name = user?.name || "Admin";
@@ -74,7 +93,7 @@ export default function AdminLayout() {
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto">
-          {NAV.map(({ label, icon: Icon, to }) =>
+          {NAV.map(({ label, icon: Icon, to, badge }) =>
             to ? (
               <NavLink
                 key={label}
@@ -86,6 +105,11 @@ export default function AdminLayout() {
                 }
               >
                 <Icon size={18} /> {label}
+                {badge && pending > 0 && (
+                  <span className="ml-auto rounded-full bg-[#D9A85B] px-2 py-0.5 text-xs font-bold text-[#123C35]">
+                    {pending}
+                  </span>
+                )}
               </NavLink>
             ) : (
               <span
@@ -134,7 +158,7 @@ export default function AdminLayout() {
           </span>
         </header>
         <main className="p-4 lg:p-8">
-          <Outlet />
+          <Outlet context={{ refreshStats }} />
         </main>
       </div>
     </div>

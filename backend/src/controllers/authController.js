@@ -6,10 +6,41 @@ import crypto from 'crypto';
 import { sendEmail } from '../utils/sendEmail.js';
 import { OAuth2Client } from 'google-auth-library';
 
+// Only these roles can be chosen at sign-up. Admins are created by the seed script.
+const SIGNUP_ROLES = ['student', 'tutor'];
+
+const isText = (v) => typeof v === 'string' && v.trim() !== '';
+
+// Keep this in sync with passwordRules in the frontend validation.js
+const isStrongPassword = (p) =>
+  p.length >= 8 &&
+  p.length <= 64 &&
+  /[a-z]/.test(p) &&
+  /[A-Z]/.test(p) &&
+  /\d/.test(p) &&
+  /[^A-Za-z0-9]/.test(p);
+
+const PASSWORD_MESSAGE =
+  'Password must be 8 to 64 characters and include a lowercase letter, an uppercase letter, a number and a special character';
+
+// Same rule as nameSchema in the frontend validation.js
+const NAME_PATTERN = /^[A-Za-z][A-Za-z\s.'-]*$/;
 
 export const register = async (req, res, next) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role } = req.body ?? {};
+
+    if (!isText(name) || !isText(email) || !isText(password)) {
+      return res.status(400).json({ message: 'Name, email and password are required' });
+    }
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({ message: PASSWORD_MESSAGE });
+    }
+    if (!NAME_PATTERN.test(name.trim())) {
+      return res
+        .status(400)
+        .json({ message: "Name can contain only letters, spaces, . ' and -" });
+    }
 
     const exists = await User.findOne({ email: email.toLowerCase() });
     if (exists) {
@@ -20,7 +51,7 @@ export const register = async (req, res, next) => {
       name,
       email,
       password,
-      roles: [role || 'student'],
+      roles: [SIGNUP_ROLES.includes(role) ? role : 'student'],
     });
 
     await issueRefreshToken(user, res);
@@ -30,13 +61,24 @@ export const register = async (req, res, next) => {
       user: sanitizeUser(user),
     });
   } catch (err) {
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ message: Object.values(err.errors)[0].message });
+    }
+    if (err.code === 11000) {
+      // Two sign-ups with the same email at the same moment
+      return res.status(409).json({ message: 'An account with this email already exists' });
+    }
     next(err);
   }
 };
 
 export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
+
+    if (!isText(email) || !isText(password)) {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
 
     const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
 
@@ -111,7 +153,12 @@ export const forgotPassword = async (req, res, next) => {
   try {
     const generic = { message: 'If an account exists for that email, a reset link has been sent.' };
 
-    const user = await User.findOne({ email: req.body.email.toLowerCase() });
+    const email = req.body?.email;
+    if (!isText(email)) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase() });
     if (!user || user.roles.includes('admin') || user.status === 'suspended') {
       return res.json(generic);
     }
@@ -151,6 +198,11 @@ export const forgotPassword = async (req, res, next) => {
 
 export const resetPassword = async (req, res, next) => {
   try {
+    const { password } = req.body ?? {};
+    if (!isText(password) || !isStrongPassword(password)) {
+      return res.status(400).json({ message: PASSWORD_MESSAGE });
+    }
+
     const user = await User.findOne({
       resetPasswordToken: hashToken(req.params.token),
       resetPasswordExpires: { $gt: new Date() },
@@ -160,7 +212,7 @@ export const resetPassword = async (req, res, next) => {
       return res.status(400).json({ message: 'Reset link is invalid or has expired' });
     }
 
-    user.password = req.body.password; // the pre-save hook hashes it
+    user.password = password; // the pre-save hook hashes it
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     user.refreshTokenHash = undefined; // sign out of all sessions
@@ -178,7 +230,11 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 export const googleAuth = async (req, res, next) => {
   try {
-    const { credential, role } = req.body;
+    const { credential, role } = req.body ?? {};
+
+    if (!isText(credential)) {
+      return res.status(400).json({ message: 'Google credential is required' });
+    }
 
     let payload;
     try {
@@ -215,7 +271,7 @@ export const googleAuth = async (req, res, next) => {
         email,
         googleId,
         avatar: picture || '',
-        roles: [role || 'student'],
+        roles: [SIGNUP_ROLES.includes(role) ? role : 'student'],
       });
       isNewUser = true;
     }

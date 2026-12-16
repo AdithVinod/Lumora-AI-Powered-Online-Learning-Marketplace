@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, Route, Routes } from "react-router-dom";
 import { restoreSession } from "./features/auth/authApi";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
@@ -8,13 +7,20 @@ import LoginPage from "./features/auth/pages/LoginPage";
 import RegisterPage from "./features/auth/pages/RegisterPage";
 import ForgotPasswordPage from "./features/auth/pages/ForgotPasswordPage";
 import ResetPasswordPage from "./features/auth/pages/ResetPasswordPage";
-import { StudentHome, TutorHome } from "./pages/RoleHomes";
 import Landing from "./pages/Landing";
 import AdminLayout from "./features/admin/AdminLayout";
 import AdminDashboard from "./features/admin/AdminDashboard";
 import AdminCategories from "./features/admin/AdminCategories";
 import AdminUsers from "./features/admin/AdminUsers";
 import AdminTutors from "./features/admin/AdminTutors";
+import { Link, Route, Routes } from "react-router-dom";
+import TutorLayout from "./features/tutor/TutorLayout";
+import TutorCourses from "./features/tutor/TutorCourses";
+import AdminCourses from "./features/admin/AdminCourses";
+import AdminCourseApprovals from "./features/admin/AdminCourseApprovals";
+import TutorDashboard from "./features/tutor/TutorDashboard";
+import StudentLayout from "./features/student/StudentLayout";
+import StudentHome from "./features/student/StudentHome";
 
 // function Landing() {
 //   return (
@@ -93,11 +99,16 @@ export default function App() {
       <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
 
       <Route element={<ProtectedRoute roles={["student"]} />}>
-        <Route path="/student" element={<StudentHome />} />
+        <Route path="/student" element={<StudentLayout />}>
+          <Route index element={<StudentHome />} />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute roles={["tutor"]} />}>
-        <Route path="/tutor" element={<TutorHome />} />
+        <Route path="/tutor" element={<TutorLayout />}>
+          <Route index element={<TutorDashboard />} />
+          <Route path="courses" element={<TutorCourses />} />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute roles={["admin"]} />}>
@@ -106,6 +117,8 @@ export default function App() {
           <Route path="categories" element={<AdminCategories />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="tutors" element={<AdminTutors />} />
+          <Route path="courses" element={<AdminCourses />} />
+          <Route path="approvals" element={<AdminCourseApprovals />} />
         </Route>
       </Route>
 

@@ -47,6 +47,8 @@ const courseSchema = new mongoose.Schema(
     },
     rejectionReason: { type: String, default: '', maxlength: 500 },
     submittedAt: Date,
+    reviewedAt: Date,
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true }
 );
