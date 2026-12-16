@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import Course from '../models/Course.js';
 import Category from '../models/Category.js';
 import { uploadBuffer, deleteImage } from '../utils/cloudinaryUpload.js';
+import Section from '../models/Section.js';
+import Lesson from '../models/Lesson.js';
 
 const STATUSES = ['draft', 'pending', 'approved', 'rejected'];
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -209,6 +211,10 @@ export const deleteCourse = async (req, res) => {
     }
 
     await course.deleteOne();
+    await Promise.all([
+      Section.deleteMany({ course: course._id }),
+      Lesson.deleteMany({ course: course._id }),
+    ]);
     await deleteImage(course.thumbnail?.publicId);
     res.json({ message: 'Course deleted' });
   } catch (error) {

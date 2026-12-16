@@ -12,6 +12,8 @@ import tutorRoutes from './routes/tutorRoutes.js';
 import adminCourseRoutes from './routes/adminCourseRoutes.js';
 import adminDashboardRoutes from './routes/adminDashboardRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
+import curriculumRoutes from './routes/curriculumRoutes.js';
+
 
 
 const app = express();
@@ -25,7 +27,7 @@ app.use('/api/admin/courses', adminCourseRoutes);
 app.use('/api/tutor', tutorRoutes);
 app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/courses', courseRoutes);
-
+app.use('/api/tutor/curriculum', curriculumRoutes);
 
 app.use(cookieParser());
 
