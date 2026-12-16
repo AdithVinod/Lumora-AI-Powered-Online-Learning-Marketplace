@@ -8,6 +8,9 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const isId = (v) => mongoose.isObjectIdOrHexString(v);
 
 const sendError = (res, error) => {
+  if (error.code === 11000) {
+    return res.status(409).json({ message: 'A course with this name already exists' });
+  }
   if (error.name === 'ValidationError') {
     return res.status(400).json({ message: Object.values(error.errors)[0].message });
   }
@@ -18,12 +21,9 @@ const sendError = (res, error) => {
   res.status(500).json({ message: 'Something went wrong' });
 };
 
-// Returns null if the tutor may use this category, otherwise { code, message }
-const checkCategory = async (user, categoryId) => {
+// Returns null if the category can be used, otherwise { code, message }
+const checkCategory = async (categoryId) => {
   if (!isId(categoryId)) return { code: 400, message: 'Please choose a category' };
-  if (!user.categories.some((c) => c.equals(categoryId))) {
-    return { code: 403, message: 'You are not assigned to this category' };
-  }
   const category = await Category.findById(categoryId);
   if (!category || !category.isActive) {
     return { code: 400, message: 'This category is not available' };
@@ -39,10 +39,7 @@ const findOwnCourse = (req) =>
 
 export const getMyCategories = async (req, res) => {
   try {
-    const categories = await Category.find({
-      _id: { $in: req.user.categories },
-      isActive: true,
-    }).sort({ name: 1 });
+    const categories = await Category.find({ isActive: true }).sort({ name: 1 });
     res.json({ categories });
   } catch (error) {
     sendError(res, error);
@@ -90,7 +87,7 @@ export const createCourse = async (req, res) => {
   try {
     const { title, description, price, category } = req.body ?? {};
 
-    const problem = await checkCategory(req.user, category);
+    const problem = await checkCategory(category);
     if (problem) return res.status(problem.code).json({ message: problem.message });
 
     const course = await Course.create({
@@ -121,7 +118,7 @@ export const updateCourse = async (req, res) => {
     const { title, description, price, category } = req.body ?? {};
 
     if (category !== undefined && String(category) !== String(course.category)) {
-      const problem = await checkCategory(req.user, category);
+      const problem = await checkCategory(category);
       if (problem) return res.status(problem.code).json({ message: problem.message });
       course.category = category;
     }
@@ -156,8 +153,8 @@ export const submitCourse = async (req, res) => {
     if (!course.thumbnail?.url) {
       return res.status(400).json({ message: 'Add a thumbnail before submitting' });
     }
-    // The tutor may have lost this category since creating the course
-    const problem = await checkCategory(req.user, course.category);
+    // The category may have been deactivated or deleted since
+    const problem = await checkCategory(course.category);
     if (problem) return res.status(problem.code).json({ message: problem.message });
 
     course.status = 'pending';

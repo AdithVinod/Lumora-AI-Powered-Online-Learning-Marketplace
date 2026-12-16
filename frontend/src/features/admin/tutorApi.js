@@ -5,7 +5,3 @@ export const fetchTutors = async (params) => {
   return data; // { tutors, total, page, hasMore }
 };
 
-export const assignCategories = async (id, categoryIds) => {
-  const { data } = await api.put(`/admin/tutors/${id}/categories`, { categories: categoryIds });
-  return data.tutor;
-};

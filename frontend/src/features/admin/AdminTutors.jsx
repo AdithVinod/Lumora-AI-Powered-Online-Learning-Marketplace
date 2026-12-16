@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GraduationCap, Search, Tags, UserCheck, UserX } from "lucide-react";
-import { fetchTutors, assignCategories } from "./tutorApi";
+import { GraduationCap, Search, UserCheck, UserX } from "lucide-react";
+import { fetchTutors } from "./tutorApi";
 import { setUserStatus } from "./userApi";
-import { fetchCategories } from "./categoryApi";
-import AssignCategoriesModal from "./AssignCategoriesModal";
 
 const LIMIT = 5;
 const card = "rounded-2xl border border-[#E4E8DF] bg-white shadow-sm";
@@ -31,24 +29,15 @@ function Avatar({ user }) {
 export default function AdminTutors() {
   const [tutors, setTutors] = useState([]);
   const [meta, setMeta] = useState({ page: 1, total: 0, hasMore: false });
-  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const [assigning, setAssigning] = useState(null); // tutor
   const [statusTarget, setStatusTarget] = useState(null); // tutor
   const [acting, setActing] = useState(false);
   const requestId = useRef(0);
-
-  useEffect(() => {
-    fetchCategories()
-      .then(setCategories)
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 400);
@@ -67,7 +56,6 @@ export default function AdminTutors() {
           limit: LIMIT,
           search: debouncedSearch,
           status,
-          category,
         });
         if (id !== requestId.current) return;
         setTutors((prev) => {
@@ -86,7 +74,7 @@ export default function AdminTutors() {
         }
       }
     },
-    [debouncedSearch, status, category],
+    [debouncedSearch, status],
   );
 
   useEffect(() => {
@@ -97,18 +85,7 @@ export default function AdminTutors() {
   const applyUpdate = (updated) => {
     setTutors((list) => list.map((t) => (t._id === updated._id ? updated : t)));
 
-    const stillMatches =
-      (!category || updated.categories.some((c) => c._id === category)) &&
-      (!status || updated.status === status);
-
-    if (!stillMatches) load(1, false);
-  };
-
-  // Throws on failure so the modal can show the server's message
-  const saveCategories = async (ids) => {
-    const updated = await assignCategories(assigning._id, ids);
-    applyUpdate(updated);
-    setAssigning(null);
+    if (status && updated.status !== status) load(1, false);
   };
 
   const confirmStatus = async () => {
@@ -134,10 +111,7 @@ export default function AdminTutors() {
         <h1 className="font-display text-3xl font-bold text-[#123C35]">
           Tutor Management
         </h1>
-        <p className="text-[#71817A]">
-          Assign each tutor the categories they can teach in, and manage their
-          access.
-        </p>
+        <p className="text-[#71817A]">View tutors and manage their access.</p>
       </div>
 
       <div className={`${card} p-4`}>
@@ -151,19 +125,6 @@ export default function AdminTutors() {
               className="w-full bg-transparent text-sm outline-none"
             />
           </div>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className={select}
-            aria-label="Filter by category"
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c._id} value={c._id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
@@ -199,7 +160,7 @@ export default function AdminTutors() {
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="bg-[#F8F7F0] text-[#71817A]">
                 <tr>
-                  {["Tutor", "Categories", "Status", "Actions"].map((h) => (
+                  {["Tutor", "Status", "Actions"].map((h) => (
                     <th key={h} className="px-4 py-3 font-semibold">
                       {h}
                     </th>
@@ -221,24 +182,6 @@ export default function AdminTutors() {
                       </div>
                     </td>
                     <td className="px-4">
-                      {t.categories.length === 0 ? (
-                        <span className="rounded-full bg-[#FBF1DC] px-2.5 py-1 text-xs font-bold text-[#7A5410]">
-                          None assigned
-                        </span>
-                      ) : (
-                        <div className="flex flex-wrap gap-1">
-                          {t.categories.map((c) => (
-                            <span
-                              key={c._id}
-                              className="rounded-full bg-[#E5F3EC] px-2.5 py-1 text-xs font-bold text-[#123C35]"
-                            >
-                              {c.name}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4">
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-bold ${t.status === "active" ? "bg-[#DCEBE3] text-[#123C35]" : "bg-red-50 text-red-700"}`}
                       >
@@ -247,12 +190,6 @@ export default function AdminTutors() {
                     </td>
                     <td className="px-4">
                       <div className="flex gap-2">
-                        <button
-                          onClick={() => setAssigning(t)}
-                          className="flex items-center gap-1.5 rounded-lg border border-[#E4E8DF] px-3 py-1.5 text-xs font-semibold hover:bg-[#E5F3EC]"
-                        >
-                          <Tags size={14} /> Categories
-                        </button>
                         <button
                           onClick={() => setStatusTarget(t)}
                           className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${t.status === "active" ? "border-red-200 text-red-600 hover:bg-red-50" : "border-[#168568] text-[#168568] hover:bg-[#E5F3EC]"}`}
@@ -293,15 +230,6 @@ export default function AdminTutors() {
           </div>
         )}
       </div>
-
-      {assigning && (
-        <AssignCategoriesModal
-          tutor={assigning}
-          categories={categories}
-          onSave={saveCategories}
-          onClose={() => setAssigning(null)}
-        />
-      )}
 
       {statusTarget && (
         <div

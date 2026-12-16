@@ -6,6 +6,7 @@ const courseSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Title is required'],
       trim: true,
+      set: (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ') : v),
       minlength: [3, 'Title must be at least 3 characters'],
       maxlength: [100, 'Title cannot exceed 100 characters'],
     },
@@ -51,6 +52,11 @@ const courseSchema = new mongoose.Schema(
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true }
+);
+
+courseSchema.index(
+  { title: 1 },
+  { unique: true, collation: { locale: 'en', strength: 2 } }
 );
 
 export default mongoose.model('Course', courseSchema);
