@@ -16,6 +16,7 @@ import AdminTutors from "./features/admin/AdminTutors";
 import { Link, Route, Routes } from "react-router-dom";
 import TutorLayout from "./features/tutor/TutorLayout";
 import TutorCourses from "./features/tutor/TutorCourses";
+import CurriculumBuilder from "./features/tutor/CurriculumBuilder";
 import AdminCourses from "./features/admin/AdminCourses";
 import AdminCourseApprovals from "./features/admin/AdminCourseApprovals";
 import TutorDashboard from "./features/tutor/TutorDashboard";
@@ -108,6 +109,10 @@ export default function App() {
         <Route path="/tutor" element={<TutorLayout />}>
           <Route index element={<TutorDashboard />} />
           <Route path="courses" element={<TutorCourses />} />
+          <Route
+            path="courses/:courseId/curriculum"
+            element={<CurriculumBuilder />}
+          />
         </Route>
       </Route>
 

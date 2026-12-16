@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BookOpen, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import {
+  BookOpen,
+  ListTree,
+  Pencil,
+  Plus,
+  Search,
+  Send,
+  Trash2,
+} from "lucide-react";
 import {
   fetchMyCategories,
   fetchMyCourses,
@@ -145,9 +154,7 @@ export default function TutorCourses() {
           onClick={() => setModal({ course: null })}
           disabled={noCategories}
           title={
-            noCategories
-              ? "An admin must assign you a category first"
-              : undefined
+            noCategories ? "An admin must create a category first" : undefined
           }
           className="flex items-center gap-2 rounded-xl bg-[#123C35] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#168568] disabled:opacity-50"
         >
@@ -157,8 +164,8 @@ export default function TutorCourses() {
 
       {noCategories && (
         <p className="rounded-xl bg-[#FBF1DC] px-4 py-3 text-sm text-[#7A5410]">
-          You have no categories yet. Ask an admin to assign you the categories
-          you teach in, then you can create courses.
+          No categories are available yet. Ask an admin to create one, then you
+          can create courses.
         </p>
       )}
 
@@ -254,6 +261,12 @@ export default function TutorCourses() {
                       </p>
                     )}
                     <div className="mt-auto flex flex-wrap gap-2 pt-1">
+                      <Link
+                        to={`/tutor/courses/${c._id}/curriculum`}
+                        className="flex items-center gap-1.5 rounded-lg border border-[#168568] px-3 py-1.5 text-xs font-semibold text-[#168568] hover:bg-[#E5F3EC]"
+                      >
+                        <ListTree size={14} /> Curriculum
+                      </Link>
                       {editable && (
                         <button
                           onClick={() => setModal({ course: c })}
