@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
+import LessonMedia from "./LessonMedia";
 
 const input =
   "w-full rounded-xl border border-[#E4E8DF] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#168568] focus:ring-2 focus:ring-[#DCEBE3]";
@@ -68,7 +69,8 @@ export function ModuleModal({ section, onSave, onClose }) {
   );
 }
 
-export function LessonDrawer({ lesson, onSave, onClose }) {
+export function LessonDrawer({ lesson, onSave, onClose, onMediaChange }) {
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
     title: lesson?.title ?? "",
     summary: lesson?.summary ?? "",
@@ -106,7 +108,12 @@ export function LessonDrawer({ lesson, onSave, onClose }) {
           <h2 className="font-display text-xl font-bold text-[#123C35]">
             {lesson ? "Edit lesson" : "New lesson"}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={uploading}
+            aria-label="Close"
+          >
             <X size={20} />
           </button>
         </div>
@@ -154,9 +161,17 @@ export function LessonDrawer({ lesson, onSave, onClose }) {
             />
           </label>
 
-          <p className="rounded-xl bg-[#FBF1DC] px-4 py-3 text-sm text-[#7A5410]">
-            Video and PDF uploads are coming in the next step.
-          </p>
+          {lesson ? (
+            <LessonMedia
+              lessonId={lesson._id}
+              onChanged={onMediaChange}
+              onBusy={setUploading}
+            />
+          ) : (
+            <p className="rounded-xl bg-[#FBF1DC] px-4 py-3 text-sm text-[#7A5410]">
+              Save the lesson first, then edit it to upload a video and PDFs.
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-red-700">
               {error}
@@ -165,10 +180,18 @@ export function LessonDrawer({ lesson, onSave, onClose }) {
         </div>
 
         <div className="flex justify-end gap-2 border-t border-[#E4E8DF] bg-white px-6 py-4">
-          <button type="button" onClick={onClose} className={secondary}>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={uploading}
+            className={secondary}
+          >
             Cancel
           </button>
-          <button disabled={saving || !form.title.trim()} className={primary}>
+          <button
+            disabled={saving || uploading || !form.title.trim()}
+            className={primary}
+          >
             {saving ? "Saving…" : "Save lesson"}
           </button>
         </div>

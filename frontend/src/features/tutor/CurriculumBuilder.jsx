@@ -229,7 +229,7 @@ export default function CurriculumBuilder() {
                       {numberOf.get(lesson._id)}. {lesson.title}
                     </p>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#71817A]">
-                      {!lesson.video?.url && (
+                      {!lesson.video?.publicId && (
                         <span className="text-[#7A5410]">No video yet</span>
                       )}
                       {lesson.resources?.length > 0 && (
@@ -295,6 +295,7 @@ export default function CurriculumBuilder() {
           lesson={drawer.lesson}
           onSave={saveLesson}
           onClose={() => setDrawer(null)}
+          onMediaChange={load}
         />
       )}
 

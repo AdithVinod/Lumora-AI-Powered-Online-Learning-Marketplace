@@ -3,8 +3,8 @@ import mongoose from 'mongoose';
 const fileSchema = new mongoose.Schema(
   {
     name: { type: String, default: '' },
-    url: { type: String, default: '' },
     publicId: { type: String, default: '' },
+    version: Number,
   },
   { _id: true }
 );
@@ -22,8 +22,9 @@ const lessonSchema = new mongoose.Schema(
     order: { type: Number, required: true },
     summary: { type: String, trim: true, default: '', maxlength: 1000 },
     video: {
-      url: { type: String, default: '' },
       publicId: { type: String, default: '' },
+      version: Number,
+      format: { type: String, default: '' },
       duration: { type: Number, default: 0 }, // seconds
     },
     resources: [fileSchema], // downloadable PDFs

@@ -2,23 +2,24 @@ import mongoose from 'mongoose';
 import Course from '../models/Course.js';
 import Section from '../models/Section.js';
 import Lesson from '../models/Lesson.js';
+import { deleteLessonFiles } from '../utils/cloudinaryMedia.js';
 
 const isId = (v) => mongoose.isObjectIdOrHexString(v);
-const fail = (res, code, message) => res.status(code).json({ message });
+export const fail = (res, code, message) => res.status(code).json({ message });
 
 // The logged-in tutor's own course, or null
 const ownCourse = (req, courseId) =>
   isId(courseId) ? Course.findOne({ _id: courseId, tutor: req.user._id }) : null;
 
 // Changing a live course sends it back for approval
-const markChanged = async (course) => {
+export const markChanged = async (course) => {
   if (course.status !== 'approved') return;
   course.status = 'pending';
   course.submittedAt = new Date();
   await course.save();
 };
 
-const LOCKED = 'This course is under review and cannot be edited';
+export const LOCKED = 'This course is under review and cannot be edited';
 
 // Finds a section and checks that the tutor owns its course
 const ownSection = async (req) => {
@@ -100,8 +101,9 @@ export const deleteSection = async (req, res, next) => {
     if (!section) return fail(res, 404, 'Module not found');
     if (course.status === 'pending') return fail(res, 409, LOCKED);
 
-    // Cloudinary cleanup gets added here together with uploads
+    const lessons = await Lesson.find({ section: section._id });
     await Lesson.deleteMany({ section: section._id });
+    await Promise.all(lessons.map(deleteLessonFiles));
     await section.deleteOne();
     await markChanged(course);
     res.json({ message: 'Module deleted' });
@@ -127,7 +129,7 @@ const handleError = (err, res, next) => {
 };
 
 // Finds a lesson and checks that the tutor owns its course
-const ownLesson = async (req) => {
+export const ownLesson = async (req) => {
   const { lessonId } = req.params;
   if (!isId(lessonId)) return {};
   const lesson = await Lesson.findById(lessonId);
@@ -179,8 +181,8 @@ export const deleteLesson = async (req, res, next) => {
     if (!lesson) return fail(res, 404, 'Lesson not found');
     if (course.status === 'pending') return fail(res, 409, LOCKED);
 
-    // Cloudinary cleanup gets added here together with uploads
     await lesson.deleteOne();
+    await deleteLessonFiles(lesson);
     await markChanged(course);
     res.json({ message: 'Lesson deleted' });
   } catch (err) {
