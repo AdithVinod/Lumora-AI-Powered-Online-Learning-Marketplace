@@ -1,7 +1,10 @@
 import { useDispatch, useSelector } from "react-redux";
-import { Outlet } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { logoutUser } from "../auth/authApi";
+
+const link = ({ isActive }) =>
+  `rounded-lg px-3 py-2 text-sm font-semibold transition ${isActive ? "bg-[#E5F3EC] text-[#123C35]" : "text-[#71817A] hover:bg-[#E5F3EC] hover:text-[#123C35]"}`;
 
 export default function StudentLayout() {
   const dispatch = useDispatch();
@@ -15,6 +18,14 @@ export default function StudentLayout() {
           <span className="font-display text-2xl font-bold text-[#123C35]">
             Lumora
           </span>
+          <nav className="ml-4 flex gap-1" aria-label="Main">
+            <NavLink to="/student" end className={link}>
+              Browse
+            </NavLink>
+            <NavLink to="/student/learning" className={link}>
+              My Learning
+            </NavLink>
+          </nav>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden text-sm font-semibold sm:block">
               {name}

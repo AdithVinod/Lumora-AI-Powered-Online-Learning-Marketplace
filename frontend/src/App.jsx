@@ -22,6 +22,7 @@ import AdminCourseApprovals from "./features/admin/AdminCourseApprovals";
 import TutorDashboard from "./features/tutor/TutorDashboard";
 import StudentLayout from "./features/student/StudentLayout";
 import StudentHome from "./features/student/StudentHome";
+import MyLearning from "./features/student/MyLearning";
 
 // function Landing() {
 //   return (
@@ -102,6 +103,7 @@ export default function App() {
       <Route element={<ProtectedRoute roles={["student"]} />}>
         <Route path="/student" element={<StudentLayout />}>
           <Route index element={<StudentHome />} />
+          <Route path="learning" element={<MyLearning />} />
         </Route>
       </Route>
 

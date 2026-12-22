@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Course from '../models/Course.js';
 import Category from '../models/Category.js';
+import Enrollment from '../models/Enrollment.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -36,11 +37,24 @@ export const getCatalog = async (req, res, next) => {
         .populate('tutor', 'name avatar')
         .sort({ reviewedAt: -1, _id: -1 })
         .skip((page - 1) * limit)
-        .limit(limit),
+        .limit(limit)
+        .lean(),
       Course.countDocuments(filter),
     ]);
 
-    res.json({ courses, total, page, hasMore: page * limit < total });
+    // Mark the courses this user already owns, so the card can say "Continue"
+    const mine = await Enrollment.find({
+      student: req.user._id,
+      course: { $in: courses.map((c) => c._id) },
+    }).distinct('course');
+    const enrolledIds = new Set(mine.map(String));
+
+    res.json({
+      courses: courses.map((c) => ({ ...c, enrolled: enrolledIds.has(String(c._id)) })),
+      total,
+      page,
+      hasMore: page * limit < total,
+    });
   } catch (err) {
     next(err);
   }

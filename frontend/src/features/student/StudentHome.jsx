@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { BookOpen, Search } from "lucide-react";
+import { Link } from "react-router-dom";
 import { fetchCatalog, fetchCatalogCategories } from "./studentApi";
+import { enrollInCourse } from "./enrollmentApi";
 
 const LIMIT = 8;
 const card = "rounded-2xl border border-[#E4E8DF] bg-white shadow-sm";
@@ -18,6 +20,31 @@ export default function StudentHome() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
   const requestId = useRef(0);
+  const [enrollingId, setEnrollingId] = useState(null);
+
+  const enroll = async (course) => {
+    setEnrollingId(course._id);
+    setError("");
+    try {
+      await enrollInCourse(course._id);
+      setCourses((list) =>
+        list.map((c) => (c._id === course._id ? { ...c, enrolled: true } : c)),
+      );
+    } catch (err) {
+      const message = err.response?.data?.message || "Could not enroll";
+      setError(message);
+      // Already enrolled elsewhere: just show the right button
+      if (err.response?.status === 409) {
+        setCourses((list) =>
+          list.map((c) =>
+            c._id === course._id ? { ...c, enrolled: true } : c,
+          ),
+        );
+      }
+    } finally {
+      setEnrollingId(null);
+    }
+  };
 
   useEffect(() => {
     fetchCatalogCategories()
@@ -169,6 +196,22 @@ export default function StudentHome() {
                         : `₹${Number(c.price).toLocaleString("en-IN")}`}
                     </span>
                   </div>
+                  {c.enrolled ? (
+                    <Link
+                      to="/student/learning"
+                      className="mt-2 rounded-xl border border-[#168568] px-4 py-2 text-center text-sm font-semibold text-[#168568] hover:bg-[#E5F3EC]"
+                    >
+                      Go to My Learning
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={() => enroll(c)}
+                      disabled={enrollingId === c._id}
+                      className="mt-2 rounded-xl bg-[#123C35] px-4 py-2 text-sm font-semibold text-white hover:bg-[#168568] disabled:opacity-60"
+                    >
+                      {enrollingId === c._id ? "Enrolling…" : "Enroll now"}
+                    </button>
+                  )}
                 </div>
               </article>
             ))}
