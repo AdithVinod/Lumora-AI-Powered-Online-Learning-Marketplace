@@ -16,7 +16,7 @@ import { logoutUser } from "../auth/authApi";
 const NAV = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/tutor" },
   { label: "My Courses", icon: BookOpen, to: "/tutor/courses" },
-  { label: "Students", icon: Users },
+  { label: "Students", icon: Users, to: "/tutor/students" },
   { label: "Earnings", icon: Banknote },
   { label: "Profile", icon: UserCircle },
 ];
@@ -64,7 +64,7 @@ export default function TutorLayout() {
               <NavLink
                 key={label}
                 to={to}
-                end
+                end={to === "/tutor"}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   `${base} ${isActive ? "bg-white text-[#123C35]" : "text-white/80 hover:bg-white/10"}`

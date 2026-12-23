@@ -23,6 +23,8 @@ import TutorDashboard from "./features/tutor/TutorDashboard";
 import StudentLayout from "./features/student/StudentLayout";
 import StudentHome from "./features/student/StudentHome";
 import MyLearning from "./features/student/MyLearning";
+import LessonPlayer from "./features/student/LessonPlayer";
+import TutorStudents from "./features/tutor/TutorStudents";
 
 // function Landing() {
 //   return (
@@ -104,6 +106,8 @@ export default function App() {
         <Route path="/student" element={<StudentLayout />}>
           <Route index element={<StudentHome />} />
           <Route path="learning" element={<MyLearning />} />
+          <Route path="learn/:courseId" element={<LessonPlayer />} />
+          <Route path="learn/:courseId/:lessonId" element={<LessonPlayer />} />
         </Route>
       </Route>
 
@@ -115,6 +119,7 @@ export default function App() {
             path="courses/:courseId/curriculum"
             element={<CurriculumBuilder />}
           />
+          <Route path="students" element={<TutorStudents />} />
         </Route>
       </Route>
 

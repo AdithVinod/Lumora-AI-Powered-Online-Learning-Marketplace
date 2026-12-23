@@ -104,11 +104,17 @@ export default function MyLearning() {
                       {e.percent}%
                     </span>
                   </div>
-                  {/* Links to the lesson player once we build it */}
-                  <span className="flex items-center justify-center gap-1.5 rounded-xl bg-[#123C35] px-4 py-2 text-sm font-semibold text-white opacity-60">
-                    <PlayCircle size={16} /> {e.percent ? "Continue" : "Start"}{" "}
-                    (player coming next)
-                  </span>
+                  <Link
+                    to={`/student/learn/${e.course._id}`}
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-[#123C35] px-4 py-2 text-sm font-semibold text-white hover:bg-[#168568]"
+                  >
+                    <PlayCircle size={16} />{" "}
+                    {e.percent === 100
+                      ? "Review course"
+                      : e.percent
+                        ? "Continue"
+                        : "Start"}
+                  </Link>
                 </div>
               </div>
             </article>

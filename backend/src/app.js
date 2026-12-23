@@ -14,7 +14,8 @@ import adminDashboardRoutes from './routes/adminDashboardRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import curriculumRoutes from './routes/curriculumRoutes.js';
 import enrollmentRoutes from './routes/enrollmentRoutes.js';
-
+import learningRoutes from './routes/learningRoutes.js';
+import tutorStudentRoutes from './routes/tutorStudentRoutes.js';
 
 
 const app = express();
@@ -30,6 +31,8 @@ app.use('/api/admin/dashboard', adminDashboardRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/tutor/curriculum', curriculumRoutes);
 app.use('/api/student/enrollments', enrollmentRoutes);
+app.use('/api/student/learn', learningRoutes);
+app.use('/api/tutor/students', tutorStudentRoutes);
 
 app.use(cookieParser());
 
