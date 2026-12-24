@@ -162,21 +162,32 @@ export default function StudentHome() {
                 key={c._id}
                 className={`${card} flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md`}
               >
-                {c.thumbnail?.url ? (
-                  <img
-                    src={c.thumbnail.url}
-                    alt=""
-                    className="aspect-video w-full object-cover"
-                  />
-                ) : (
-                  <div className="aspect-video w-full bg-[#E5F3EC]" />
-                )}
+                <Link
+                  to={`/student/courses/${c._id}`}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                >
+                  {c.thumbnail?.url ? (
+                    <img
+                      src={c.thumbnail.url}
+                      alt=""
+                      className="aspect-video w-full object-cover"
+                    />
+                  ) : (
+                    <div className="aspect-video w-full bg-[#E5F3EC]" />
+                  )}
+                </Link>
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <span className="w-fit rounded-full bg-[#E5F3EC] px-2.5 py-1 text-xs font-bold text-[#123C35]">
                     {c.category?.name}
                   </span>
                   <h3 className="line-clamp-2 font-bold leading-snug">
-                    {c.title}
+                    <Link
+                      to={`/student/courses/${c._id}`}
+                      className="hover:text-[#168568]"
+                    >
+                      {c.title}
+                    </Link>
                   </h3>
                   <p className="line-clamp-2 text-sm text-[#71817A]">
                     {c.description}

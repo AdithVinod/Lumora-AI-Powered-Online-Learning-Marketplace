@@ -25,6 +25,7 @@ import StudentHome from "./features/student/StudentHome";
 import MyLearning from "./features/student/MyLearning";
 import LessonPlayer from "./features/student/LessonPlayer";
 import TutorStudents from "./features/tutor/TutorStudents";
+import CourseDetail from "./features/student/CourseDetail";
 
 // function Landing() {
 //   return (
@@ -108,6 +109,7 @@ export default function App() {
           <Route path="learning" element={<MyLearning />} />
           <Route path="learn/:courseId" element={<LessonPlayer />} />
           <Route path="learn/:courseId/:lessonId" element={<LessonPlayer />} />
+          <Route path="courses/:courseId" element={<CourseDetail />} />
         </Route>
       </Route>
 

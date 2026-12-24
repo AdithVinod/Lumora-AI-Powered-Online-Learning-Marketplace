@@ -1,7 +1,10 @@
 import mongoose from 'mongoose';
 import Course from '../models/Course.js';
 import Category from '../models/Category.js';
+import Section from '../models/Section.js';
+import Lesson from '../models/Lesson.js';
 import Enrollment from '../models/Enrollment.js';
+import { signedUrl } from '../utils/cloudinaryMedia.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -55,6 +58,79 @@ export const getCatalog = async (req, res, next) => {
       page,
       hasMore: page * limit < total,
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// An approved course in an active category, or null
+const findVisibleCourse = async (id) => {
+  if (!mongoose.isObjectIdOrHexString(id)) return null;
+  const course = await Course.findOne({ _id: id, status: 'approved' })
+    .select('title description price category tutor thumbnail reviewedAt')
+    .populate('category', 'name isActive')
+    .populate('tutor', 'name avatar')
+    .lean();
+  return course?.category?.isActive ? course : null;
+};
+
+export const getCourseDetail = async (req, res, next) => {
+  try {
+    const course = await findVisibleCourse(req.params.id);
+    if (!course) return res.status(404).json({ message: 'Course not found' });
+
+    const [sections, lessons, students, enrolled] = await Promise.all([
+      Section.find({ course: course._id }).sort({ order: 1 }).lean(),
+      Lesson.find({ course: course._id })
+        .sort({ order: 1 })
+        .select('section title video.duration video.publicId resources isPreview')
+        .lean(),
+      Enrollment.countDocuments({ course: course._id }),
+      Enrollment.exists({ course: course._id, student: req.user._id }),
+    ]);
+
+    res.json({
+      course: { ...course, category: { _id: course.category._id, name: course.category.name } },
+      enrolled: Boolean(enrolled),
+      stats: {
+        students,
+        sections: sections.length,
+        lessons: lessons.length,
+        pdfs: lessons.reduce((n, l) => n + l.resources.length, 0),
+        seconds: lessons.reduce((n, l) => n + (l.video?.duration ?? 0), 0),
+      },
+      // Titles only. Video links are never sent here.
+      sections: sections.map((s) => ({
+        _id: s._id,
+        title: s.title,
+        lessons: lessons
+          .filter((l) => l.section.equals(s._id))
+          .map((l) => ({
+            _id: l._id,
+            title: l.title,
+            duration: l.video?.duration ?? 0,
+            // Only lessons that have a video can be previewed
+            preview: l.isPreview && Boolean(l.video?.publicId),
+          })),
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Signed video link for a lesson the tutor marked as a free preview
+export const getPreviewLesson = async (req, res, next) => {
+  try {
+    const course = await findVisibleCourse(req.params.id);
+    const { lessonId } = req.params;
+    const lesson =
+      course && mongoose.isObjectIdOrHexString(lessonId)
+        ? await Lesson.findOne({ _id: lessonId, course: course._id, isPreview: true })
+        : null;
+    if (!lesson?.video?.publicId) return res.status(404).json({ message: 'Preview not available' });
+
+    res.json({ title: lesson.title, url: signedUrl(lesson.video, 'video') });
   } catch (err) {
     next(err);
   }
