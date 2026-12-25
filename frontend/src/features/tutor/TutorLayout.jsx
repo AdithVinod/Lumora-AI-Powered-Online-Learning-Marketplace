@@ -12,11 +12,13 @@ import {
   X,
 } from "lucide-react";
 import { logoutUser } from "../auth/authApi";
+import { Star } from "lucide-react";
 
 const NAV = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/tutor" },
   { label: "My Courses", icon: BookOpen, to: "/tutor/courses" },
   { label: "Students", icon: Users, to: "/tutor/students" },
+  { label: "Reviews", to: "/tutor/reviews", icon: Star },
   { label: "Earnings", icon: Banknote },
   { label: "Profile", icon: UserCircle },
 ];

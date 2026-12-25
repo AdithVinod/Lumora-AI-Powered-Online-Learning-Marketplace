@@ -26,6 +26,7 @@ import MyLearning from "./features/student/MyLearning";
 import LessonPlayer from "./features/student/LessonPlayer";
 import TutorStudents from "./features/tutor/TutorStudents";
 import CourseDetail from "./features/student/CourseDetail";
+import TutorReviews from "./features/tutor/TutorReviews";
 
 // function Landing() {
 //   return (
@@ -122,6 +123,7 @@ export default function App() {
             element={<CurriculumBuilder />}
           />
           <Route path="students" element={<TutorStudents />} />
+          <Route path="reviews" element={<TutorReviews />} />
         </Route>
       </Route>
 
