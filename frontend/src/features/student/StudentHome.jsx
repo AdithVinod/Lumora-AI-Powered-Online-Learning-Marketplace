@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { BookOpen, Search } from "lucide-react";
 import { Link } from "react-router-dom";
+import { RatingLine } from "./Stars";
 import { fetchCatalog, fetchCatalogCategories } from "./studentApi";
 import { enrollInCourse } from "./enrollmentApi";
 
@@ -189,6 +190,7 @@ export default function StudentHome() {
                       {c.title}
                     </Link>
                   </h3>
+                  <RatingLine average={c.ratingAverage} count={c.ratingCount} />
                   <p className="line-clamp-2 text-sm text-[#71817A]">
                     {c.description}
                   </p>

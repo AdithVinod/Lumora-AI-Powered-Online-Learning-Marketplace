@@ -35,7 +35,7 @@ export const getCatalog = async (req, res, next) => {
 
     const [courses, total] = await Promise.all([
       Course.find(filter)
-        .select('title description price category tutor thumbnail reviewedAt')
+        .select('title description price category tutor thumbnail reviewedAt ratingAverage ratingCount')
         .populate('category', 'name')
         .populate('tutor', 'name avatar')
         .sort({ reviewedAt: -1, _id: -1 })
@@ -67,7 +67,7 @@ export const getCatalog = async (req, res, next) => {
 const findVisibleCourse = async (id) => {
   if (!mongoose.isObjectIdOrHexString(id)) return null;
   const course = await Course.findOne({ _id: id, status: 'approved' })
-    .select('title description price category tutor thumbnail reviewedAt')
+    .select('title description price category tutor thumbnail reviewedAt ratingAverage ratingCount')
     .populate('category', 'name isActive')
     .populate('tutor', 'name avatar')
     .lean();

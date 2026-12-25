@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { fetchCourseDetail, fetchPreview } from "./courseApi";
 import { enrollInCourse } from "./enrollmentApi";
+import CourseReviews from "./CourseReviews";
+import { Stars } from "./Stars";
 
 const card = "rounded-2xl border border-[#E4E8DF] bg-white shadow-sm";
 
@@ -27,6 +29,8 @@ export default function CourseDetail() {
   const [error, setError] = useState("");
   const [enrolling, setEnrolling] = useState(false);
   const [player, setPlayer] = useState(null); // { title, url } | { loading: true }
+  const [rating, setRating] = useState(null); // { average, count }, kept in step with the reviews list
+  const onSummary = useCallback((s) => setRating(s), []);
 
   useEffect(() => {
     fetchCourseDetail(courseId)
@@ -82,6 +86,10 @@ export default function CourseDetail() {
     course.price === 0
       ? "Free"
       : `₹${Number(course.price).toLocaleString("en-IN")}`;
+  const shownRating = rating ?? {
+    average: course.ratingAverage || 0,
+    count: course.ratingCount || 0,
+  };
   const firstPreview = sections
     .flatMap((s) => s.lessons)
     .find((l) => l.preview);
@@ -130,6 +138,15 @@ export default function CourseDetail() {
                   </span>
                   {course.tutor?.name}
                 </span>
+                {shownRating.count > 0 && (
+                  <span className="flex items-center gap-1.5">
+                    <Stars value={shownRating.average} size={15} />
+                    <b className="text-[#203A34]">
+                      {Number(shownRating.average).toFixed(1)}
+                    </b>
+                    ({shownRating.count})
+                  </span>
+                )}
                 <span className="flex items-center gap-1.5">
                   <Users size={15} /> {stats.students}{" "}
                   {stats.students === 1 ? "student" : "students"}
@@ -193,6 +210,12 @@ export default function CourseDetail() {
               </div>
             ))}
           </section>
+
+          <CourseReviews
+            courseId={course._id}
+            enrolled={enrolled}
+            onSummary={onSummary}
+          />
         </div>
 
         <aside className={`${card} space-y-4 p-6 lg:sticky lg:top-24`}>

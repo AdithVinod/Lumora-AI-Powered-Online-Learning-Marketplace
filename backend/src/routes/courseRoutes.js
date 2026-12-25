@@ -6,6 +6,7 @@ import {
   getCourseDetail,
   getPreviewLesson,
 } from '../controllers/catalogController.js';
+import { getCourseReviews } from '../controllers/reviewController.js';
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.get('/categories', getCatalogCategories);
 router.get('/', getCatalog);
 router.get('/:id', getCourseDetail);
 router.get('/:id/preview/:lessonId', getPreviewLesson);
+router.get('/:id/reviews', getCourseReviews);
 
 export default router;
