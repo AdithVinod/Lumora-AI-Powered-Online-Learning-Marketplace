@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
+  ClipboardList,
   ListTree,
   Pencil,
   Plus,
@@ -266,6 +267,12 @@ export default function TutorCourses() {
                         className="flex items-center gap-1.5 rounded-lg border border-[#168568] px-3 py-1.5 text-xs font-semibold text-[#168568] hover:bg-[#E5F3EC]"
                       >
                         <ListTree size={14} /> Curriculum
+                      </Link>
+                      <Link
+                        to={`/tutor/courses/${c._id}/quiz`}
+                        className="flex items-center gap-1.5 rounded-lg border border-[#168568] px-3 py-1.5 text-xs font-semibold text-[#168568] hover:bg-[#E5F3EC]"
+                      >
+                        <ClipboardList size={14} /> Quiz
                       </Link>
                       {editable && (
                         <button

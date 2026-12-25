@@ -27,6 +27,8 @@ import LessonPlayer from "./features/student/LessonPlayer";
 import TutorStudents from "./features/tutor/TutorStudents";
 import CourseDetail from "./features/student/CourseDetail";
 import TutorReviews from "./features/tutor/TutorReviews";
+import TutorQuiz from "./features/tutor/TutorQuiz";
+import QuizPage from "./features/student/QuizPage";
 
 // function Landing() {
 //   return (
@@ -111,6 +113,7 @@ export default function App() {
           <Route path="learn/:courseId" element={<LessonPlayer />} />
           <Route path="learn/:courseId/:lessonId" element={<LessonPlayer />} />
           <Route path="courses/:courseId" element={<CourseDetail />} />
+          <Route path="learn/:courseId/quiz" element={<QuizPage />} />
         </Route>
       </Route>
 
@@ -124,6 +127,7 @@ export default function App() {
           />
           <Route path="students" element={<TutorStudents />} />
           <Route path="reviews" element={<TutorReviews />} />
+          <Route path="courses/:courseId/quiz" element={<TutorQuiz />} />
         </Route>
       </Route>
 

@@ -18,7 +18,8 @@ import learningRoutes from './routes/learningRoutes.js';
 import tutorStudentRoutes from './routes/tutorStudentRoutes.js';
 import studentReviewRoutes from './routes/studentReviewRoutes.js';
 import tutorReviewRoutes from './routes/tutorReviewRoutes.js';
-
+import tutorQuizRoutes from './routes/tutorQuizRoutes.js';
+import studentQuizRoutes from './routes/studentQuizRoutes.js';
 
 const app = express();
 
@@ -37,6 +38,8 @@ app.use('/api/student/learn', learningRoutes);
 app.use('/api/tutor/students', tutorStudentRoutes);
 app.use('/api/student/reviews', studentReviewRoutes);
 app.use('/api/tutor/reviews', tutorReviewRoutes);
+app.use('/api/tutor/quizzes', tutorQuizRoutes);
+app.use('/api/student/quizzes', studentQuizRoutes);
 
 app.use(cookieParser());
 

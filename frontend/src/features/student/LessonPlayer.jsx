@@ -133,6 +133,14 @@ export default function LessonPlayer() {
             {outline.completedAt && " · Course finished 🎉"}
           </p>
         </div>
+        {outline.completedAt && (
+          <Link
+            to={`/student/learn/${courseId}/quiz`}
+            className="rounded-xl bg-[#123C35] px-4 py-2 text-sm font-semibold text-white hover:bg-[#168568]"
+          >
+            Take the quiz
+          </Link>
+        )}
       </div>
 
       {error && (
