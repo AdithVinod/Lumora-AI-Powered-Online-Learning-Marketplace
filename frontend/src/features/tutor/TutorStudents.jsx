@@ -150,13 +150,14 @@ export default function TutorStudents() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[800px] text-left text-sm">
               <thead className="bg-[#F8F7F0] text-[#71817A]">
                 <tr>
                   {[
                     "Learner",
                     "Enrolled course",
                     "Completion",
+                    "Quiz avg",
                     "Last active",
                   ].map((h) => (
                     <th key={h} className="px-4 py-3 font-semibold">
@@ -192,6 +193,18 @@ export default function TutorStudents() {
                           {s.percent}%
                         </span>
                       </div>
+                    </td>
+                    <td className="px-4">
+                      {s.quizAverage === null ? (
+                        <span className="text-[#71817A]">–</span>
+                      ) : (
+                        <span
+                          title={`${s.quizAttempts} attempt(s)`}
+                          className="font-bold text-[#123C35]"
+                        >
+                          {s.quizAverage}%
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 text-[#71817A]">
                       {lastActive(s.lastActiveAt)}

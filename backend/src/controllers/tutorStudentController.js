@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import Course from '../models/Course.js';
 import Lesson from '../models/Lesson.js';
 import Enrollment from '../models/Enrollment.js';
+import QuizAttempt from '../models/QuizAttempt.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -42,9 +43,23 @@ export const getMyStudents = async (req, res, next) => {
     ]);
     const totalOf = new Map(totals.map((t) => [String(t._id), t.total]));
 
+    // Average quiz score per (student, course) for the rows on this page
+    const quizRows = await QuizAttempt.aggregate([
+      {
+        $match: {
+          tutor: req.user._id,
+          student: { $in: live.map((r) => r.student._id) },
+          course: { $in: live.map((r) => r.course._id) },
+        },
+      },
+      { $group: { _id: { s: '$student', c: '$course' }, avg: { $avg: '$percent' }, attempts: { $sum: 1 } } },
+    ]);
+    const quizOf = new Map(quizRows.map((q) => [`${q._id.s}:${q._id.c}`, q]));
+
     res.json({
       students: live.map((r) => {
         const lessons = totalOf.get(String(r.course._id)) ?? 0;
+        const quiz = quizOf.get(`${r.student._id}:${r.course._id}`);
         return {
           _id: r._id,
           student: r.student,
@@ -52,6 +67,8 @@ export const getMyStudents = async (req, res, next) => {
           enrolledAt: r.createdAt,
           lastActiveAt: r.lastActiveAt,
           completedAt: r.completedAt ?? null,
+          quizAverage: quiz ? Math.round(quiz.avg) : null,
+          quizAttempts: quiz ? quiz.attempts : 0,
           percent: lessons ? Math.min(100, Math.round((r.completedLessons.length / lessons) * 100)) : 0,
         };
       }),
