@@ -7,18 +7,21 @@ import {
   BookOpen,
   Banknote,
   UserCircle,
+  MessageCircle,
   Menu,
   LogOut,
   X,
 } from "lucide-react";
 import { logoutUser } from "../auth/authApi";
 import { Star } from "lucide-react";
+import UnreadBadge from "../chat/UnreadBadge";
 
 const NAV = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/tutor" },
   { label: "My Courses", icon: BookOpen, to: "/tutor/courses" },
   { label: "Students", icon: Users, to: "/tutor/students" },
   { label: "Reviews", to: "/tutor/reviews", icon: Star },
+  { label: "Doubts", to: "/tutor/doubts", icon: MessageCircle },
   { label: "Earnings", icon: Banknote },
   { label: "Profile", icon: UserCircle },
 ];
@@ -73,6 +76,7 @@ export default function TutorLayout() {
                 }
               >
                 <Icon size={18} /> {label}
+                {to === "/tutor/doubts" && <UnreadBadge />}
               </NavLink>
             ) : (
               <span

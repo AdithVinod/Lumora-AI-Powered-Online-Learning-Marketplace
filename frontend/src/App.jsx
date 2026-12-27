@@ -29,6 +29,8 @@ import CourseDetail from "./features/student/CourseDetail";
 import TutorReviews from "./features/tutor/TutorReviews";
 import TutorQuiz from "./features/tutor/TutorQuiz";
 import QuizPage from "./features/student/QuizPage";
+import ChatProvider from "./features/chat/ChatProvider";
+import ChatPage from "./features/chat/ChatPage";
 
 // function Landing() {
 //   return (
@@ -84,65 +86,73 @@ export default function App() {
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
+    <ChatProvider>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<Landing />} />
 
-      <Route element={<PublicRoute />}>
-        <Route path="/login" element={<LoginPage />} />
+        <Route element={<PublicRoute />}>
+          <Route path="/login" element={<LoginPage />} />
 
-        <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      </Route>
-
-      <Route element={<PublicRoute prefer="tutor" />}>
-        <Route path="/teach/login" element={<LoginPage variant="tutor" />} />
-
-        <Route
-          path="/teach/register"
-          element={<RegisterPage variant="tutor" />}
-        />
-      </Route>
-
-      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-
-      <Route element={<ProtectedRoute roles={["student"]} />}>
-        <Route path="/student" element={<StudentLayout />}>
-          <Route index element={<StudentHome />} />
-          <Route path="learning" element={<MyLearning />} />
-          <Route path="learn/:courseId" element={<LessonPlayer />} />
-          <Route path="learn/:courseId/:lessonId" element={<LessonPlayer />} />
-          <Route path="courses/:courseId" element={<CourseDetail />} />
-          <Route path="learn/:courseId/quiz" element={<QuizPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
-      </Route>
 
-      <Route element={<ProtectedRoute roles={["tutor"]} />}>
-        <Route path="/tutor" element={<TutorLayout />}>
-          <Route index element={<TutorDashboard />} />
-          <Route path="courses" element={<TutorCourses />} />
+        <Route element={<PublicRoute prefer="tutor" />}>
+          <Route path="/teach/login" element={<LoginPage variant="tutor" />} />
+
           <Route
-            path="courses/:courseId/curriculum"
-            element={<CurriculumBuilder />}
+            path="/teach/register"
+            element={<RegisterPage variant="tutor" />}
           />
-          <Route path="students" element={<TutorStudents />} />
-          <Route path="reviews" element={<TutorReviews />} />
-          <Route path="courses/:courseId/quiz" element={<TutorQuiz />} />
         </Route>
-      </Route>
 
-      <Route element={<ProtectedRoute roles={["admin"]} />}>
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="categories" element={<AdminCategories />} />
-          <Route path="users" element={<AdminUsers />} />
-          <Route path="tutors" element={<AdminTutors />} />
-          <Route path="courses" element={<AdminCourses />} />
-          <Route path="approvals" element={<AdminCourseApprovals />} />
+        <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+
+        <Route element={<ProtectedRoute roles={["student"]} />}>
+          <Route path="/student" element={<StudentLayout />}>
+            <Route index element={<StudentHome />} />
+            <Route path="learning" element={<MyLearning />} />
+            <Route path="learn/:courseId" element={<LessonPlayer />} />
+            <Route
+              path="learn/:courseId/:lessonId"
+              element={<LessonPlayer />}
+            />
+            <Route path="courses/:courseId" element={<CourseDetail />} />
+            <Route path="learn/:courseId/quiz" element={<QuizPage />} />
+            <Route path="doubts" element={<ChatPage />} />
+          </Route>
         </Route>
-      </Route>
 
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        <Route element={<ProtectedRoute roles={["tutor"]} />}>
+          <Route path="/tutor" element={<TutorLayout />}>
+            <Route index element={<TutorDashboard />} />
+            <Route path="courses" element={<TutorCourses />} />
+            <Route
+              path="courses/:courseId/curriculum"
+              element={<CurriculumBuilder />}
+            />
+            <Route path="students" element={<TutorStudents />} />
+            <Route path="reviews" element={<TutorReviews />} />
+            <Route path="courses/:courseId/quiz" element={<TutorQuiz />} />
+            <Route path="doubts" element={<ChatPage />} />
+          </Route>
+        </Route>
+
+        <Route element={<ProtectedRoute roles={["admin"]} />}>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="categories" element={<AdminCategories />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="tutors" element={<AdminTutors />} />
+            <Route path="courses" element={<AdminCourses />} />
+            <Route path="approvals" element={<AdminCourseApprovals />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </ChatProvider>
   );
 }
