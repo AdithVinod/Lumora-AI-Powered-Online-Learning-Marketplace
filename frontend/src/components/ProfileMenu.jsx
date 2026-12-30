@@ -8,7 +8,10 @@ import Avatar from "./Avatar";
 // Items without `to` show "Soon". Add the path when the page is built.
 const MENUS = {
   student: [
-    [{ label: "My learning", to: "/student/learning" }, { label: "Wishlist" }],
+    [
+      { label: "My learning", to: "/student/learning" },
+      { label: "Wishlist", to: "/student/wishlist" },
+    ],
     [{ label: "Messages", to: "/student/doubts", unread: true }],
     [
       { label: "Account settings", to: "/student/profile" },

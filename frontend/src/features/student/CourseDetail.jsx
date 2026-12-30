@@ -14,6 +14,7 @@ import { fetchCourseDetail, fetchPreview } from "./courseApi";
 import { enrollInCourse } from "./enrollmentApi";
 import CourseReviews from "./CourseReviews";
 import { Stars } from "./Stars";
+import WishlistButton from "./WishlistButton";
 
 const card = "rounded-2xl border border-[#E4E8DF] bg-white shadow-sm";
 
@@ -81,7 +82,7 @@ export default function CourseDetail() {
     );
   }
 
-  const { course, enrolled, stats, sections } = data;
+  const { course, enrolled, stats, sections, wishlisted } = data;
   const price =
     course.price === 0
       ? "Free"
@@ -219,9 +220,18 @@ export default function CourseDetail() {
         </div>
 
         <aside className={`${card} space-y-4 p-6 lg:sticky lg:top-24`}>
-          <p className="font-display text-3xl font-bold text-[#123C35]">
-            {price}
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="font-display text-3xl font-bold text-[#123C35]">
+              {price}
+            </p>
+            {!enrolled && (
+              <WishlistButton
+                key={course._id}
+                courseId={course._id}
+                initial={wishlisted}
+              />
+            )}
+          </div>
           {enrolled ? (
             <Link
               to={`/student/learn/${course._id}`}

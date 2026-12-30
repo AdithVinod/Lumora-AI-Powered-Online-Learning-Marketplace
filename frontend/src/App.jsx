@@ -32,6 +32,7 @@ import QuizPage from "./features/student/QuizPage";
 import ChatProvider from "./features/chat/ChatProvider";
 import ChatPage from "./features/chat/ChatPage";
 import ProfilePage from "./features/profile/ProfilePage";
+import Wishlist from "./features/student/Wishlist";
 
 // function Landing() {
 //   return (
@@ -124,6 +125,7 @@ export default function App() {
             <Route path="learn/:courseId/quiz" element={<QuizPage />} />
             <Route path="doubts" element={<ChatPage />} />
             <Route path="profile" element={<ProfilePage />} />
+            <Route path="wishlist" element={<Wishlist />} />
           </Route>
         </Route>
 

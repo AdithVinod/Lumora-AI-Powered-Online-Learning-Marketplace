@@ -5,6 +5,7 @@ import Section from '../models/Section.js';
 import Lesson from '../models/Lesson.js';
 import Enrollment from '../models/Enrollment.js';
 import { signedUrl } from '../utils/cloudinaryMedia.js';
+import Wishlist from '../models/Wishlist.js';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -52,8 +53,15 @@ export const getCatalog = async (req, res, next) => {
     }).distinct('course');
     const enrolledIds = new Set(mine.map(String));
 
+    const saved = await Wishlist.find({
+      student: req.user._id,
+      course: { $in: courses.map((c) => c._id) },
+    }).distinct("course");
+
+const savedIds = new Set(saved.map(String));
+
     res.json({
-      courses: courses.map((c) => ({ ...c, enrolled: enrolledIds.has(String(c._id)) })),
+      courses: courses.map((c) => ({...c, enrolled: enrolledIds.has(String(c._id)), wishlisted: savedIds.has(String(c._id)),})),
       total,
       page,
       hasMore: page * limit < total,
@@ -89,9 +97,12 @@ export const getCourseDetail = async (req, res, next) => {
       Enrollment.exists({ course: course._id, student: req.user._id }),
     ]);
 
+    const wishlisted = await Wishlist.exists({ student: req.user._id, course: course._id });
+
     res.json({
       course: { ...course, category: { _id: course.category._id, name: course.category.name } },
       enrolled: Boolean(enrolled),
+      wishlisted: Boolean(wishlisted),
       stats: {
         students,
         sections: sections.length,

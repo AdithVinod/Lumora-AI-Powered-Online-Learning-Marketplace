@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { RatingLine } from "./Stars";
 import { fetchCatalog, fetchCatalogCategories } from "./studentApi";
 import { enrollInCourse } from "./enrollmentApi";
+import WishlistButton from "./WishlistButton";
 
 const LIMIT = 8;
 const card = "rounded-2xl border border-[#E4E8DF] bg-white shadow-sm";
@@ -161,7 +162,7 @@ export default function StudentHome() {
             {courses.map((c) => (
               <article
                 key={c._id}
-                className={`${card} flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md`}
+                className={`${card} relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md`}
               >
                 <Link
                   to={`/student/courses/${c._id}`}
@@ -178,6 +179,13 @@ export default function StudentHome() {
                     <div className="aspect-video w-full bg-[#E5F3EC]" />
                   )}
                 </Link>
+                {!c.enrolled && (
+                  <WishlistButton
+                    courseId={c._id}
+                    initial={c.wishlisted}
+                    className="absolute right-3 top-3"
+                  />
+                )}
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <span className="w-fit rounded-full bg-[#E5F3EC] px-2.5 py-1 text-xs font-bold text-[#123C35]">
                     {c.category?.name}
