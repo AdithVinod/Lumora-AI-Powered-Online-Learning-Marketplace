@@ -4,4 +4,7 @@ export const sanitizeUser = (user) => ({
   email: user.email,
   roles: user.roles,
   avatar: user.avatar,
+  phone: user.phone,
+  headline: user.headline,
+  bio: user.bio,
 });

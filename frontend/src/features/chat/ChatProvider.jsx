@@ -30,7 +30,12 @@ const idFromToken = (token) => {
 
 export default function ChatProvider({ children }) {
   const token = useSelector((s) => s.auth.token);
+  const user = useSelector((s) => s.auth.user);
   const loggedIn = Boolean(token);
+
+  const canChat = Boolean(
+    user?.roles?.some((r) => r === "student" || r === "tutor"),
+  );
   const [conversations, setConversations] = useState([]);
   const [connected, setConnected] = useState(false);
   const socketRef = useRef(null);
@@ -51,8 +56,9 @@ export default function ChatProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    if (!loggedIn) {
+    if (!loggedIn || !canChat) {
       setConversations([]);
+      setConnected(false);
       return undefined;
     }
 
@@ -121,7 +127,7 @@ export default function ChatProvider({ children }) {
       socketRef.current = null;
       setConnected(false);
     };
-  }, [loggedIn, reload]);
+  }, [loggedIn, canChat, reload]);
 
   const send = useCallback(
     (courseId, studentId, text) =>

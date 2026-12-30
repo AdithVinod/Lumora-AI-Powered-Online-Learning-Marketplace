@@ -20,8 +20,11 @@ const authSlice = createSlice({
       state.token = null;
       state.isAuthChecked = true;
     },
+    updateUser(state, { payload }) {
+      state.user = payload;
+    },
   },
 });
 
-export const { setCredentials, clearCredentials } = authSlice.actions;
+export const { setCredentials, clearCredentials, updateUser } = authSlice.actions;
 export default authSlice.reducer;

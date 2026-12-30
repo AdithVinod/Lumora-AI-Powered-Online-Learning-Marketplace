@@ -19,7 +19,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory/85 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-6 py-3.5">
+      <div className="flex w-full items-center gap-6 px-4 py-3.5 lg:px-8">
         <Logo />
 
         <nav className="hidden items-center gap-6 md:flex">

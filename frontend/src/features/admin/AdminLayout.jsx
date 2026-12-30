@@ -20,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { logoutUser } from "../auth/authApi";
+import Avatar from "../../components/Avatar";
+import Logo from "../../components/Logo";
 
 // Add `to` when a page is built. Items without it show "Soon".
 const NAV = [
@@ -39,7 +41,7 @@ const NAV = [
   { label: "Commission Settings", icon: Percent },
   { label: "Analytics", icon: ChartColumn },
   { label: "Notifications", icon: Megaphone },
-  { label: "Admin Settings", icon: Settings },
+  { label: "Admin Settings", icon: Settings, to: "/admin/settings" },
 ];
 
 const base =
@@ -79,7 +81,10 @@ export default function AdminLayout() {
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
-          <span className="font-display text-2xl font-bold">Lumora</span>
+          <span className="rounded-xl  px-3 py-1.5">
+            <Logo textClass="text-white" />
+          </span>
+          {/* <span className="font-display text-2xl font-bold">Lumora</span> */}
           <span className="rounded-full bg-[#D9A85B] px-2.5 py-0.5 text-xs font-bold text-[#123C35]">
             Admin
           </span>
@@ -124,9 +129,7 @@ export default function AdminLayout() {
         </nav>
 
         <div className="mt-3 flex items-center gap-3 border-t border-white/15 pt-4">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#168568] font-bold">
-            {name.charAt(0).toUpperCase()}
-          </span>
+          <Avatar user={user} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{name}</p>
             <p className="text-xs text-white/60">Platform Administrator</p>

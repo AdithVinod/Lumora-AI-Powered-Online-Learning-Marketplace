@@ -12,7 +12,7 @@ const SIGNUP_ROLES = ['student', 'tutor'];
 const isText = (v) => typeof v === 'string' && v.trim() !== '';
 
 // Keep this in sync with passwordRules in the frontend validation.js
-const isStrongPassword = (p) =>
+export const isStrongPassword = (p) =>
   p.length >= 8 &&
   p.length <= 64 &&
   /[a-z]/.test(p) &&
@@ -20,11 +20,11 @@ const isStrongPassword = (p) =>
   /\d/.test(p) &&
   /[^A-Za-z0-9]/.test(p);
 
-const PASSWORD_MESSAGE =
+export const PASSWORD_MESSAGE =
   'Password must be 8 to 64 characters and include a lowercase letter, an uppercase letter, a number and a special character';
 
 // Same rule as nameSchema in the frontend validation.js
-const NAME_PATTERN = /^[A-Za-z][A-Za-z\s.'-]*$/;
+export const NAME_PATTERN = /^[A-Za-z][A-Za-z\s.'-]*$/;
 
 export const register = async (req, res, next) => {
   try {

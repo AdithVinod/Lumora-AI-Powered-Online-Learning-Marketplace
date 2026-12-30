@@ -15,6 +15,8 @@ import {
 import { logoutUser } from "../auth/authApi";
 import { Star } from "lucide-react";
 import UnreadBadge from "../chat/UnreadBadge";
+import Avatar from "../../components/Avatar";
+import Logo from "../../components/Logo";
 
 const NAV = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/tutor" },
@@ -23,7 +25,7 @@ const NAV = [
   { label: "Reviews", to: "/tutor/reviews", icon: Star },
   { label: "Doubts", to: "/tutor/doubts", icon: MessageCircle },
   { label: "Earnings", icon: Banknote },
-  { label: "Profile", icon: UserCircle },
+  { label: "Profile", icon: UserCircle, to: "/tutor/profile" },
 ];
 
 const base =
@@ -50,7 +52,10 @@ export default function TutorLayout() {
         }`}
       >
         <div className="mb-6 flex items-center justify-between px-2">
-          <span className="font-display text-2xl font-bold">Lumora</span>
+          <span className="rounded-xl  px-3 py-1.5">
+            <Logo textClass="text-white" />
+          </span>
+          {/* <span className="font-display text-2xl font-bold">Lumora</span> */}
           <span className="rounded-full bg-[#D9A85B] px-2.5 py-0.5 text-xs font-bold text-[#123C35]">
             Tutor
           </span>
@@ -91,9 +96,7 @@ export default function TutorLayout() {
         </nav>
 
         <div className="mt-3 flex items-center gap-3 border-t border-white/15 pt-4">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-[#168568] font-bold">
-            {name.charAt(0).toUpperCase()}
-          </span>
+          <Avatar user={user} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{name}</p>
             <p className="text-xs text-white/60">Tutor</p>

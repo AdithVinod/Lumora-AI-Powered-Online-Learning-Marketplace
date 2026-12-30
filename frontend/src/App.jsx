@@ -31,6 +31,7 @@ import TutorQuiz from "./features/tutor/TutorQuiz";
 import QuizPage from "./features/student/QuizPage";
 import ChatProvider from "./features/chat/ChatProvider";
 import ChatPage from "./features/chat/ChatPage";
+import ProfilePage from "./features/profile/ProfilePage";
 
 // function Landing() {
 //   return (
@@ -122,6 +123,7 @@ export default function App() {
             <Route path="courses/:courseId" element={<CourseDetail />} />
             <Route path="learn/:courseId/quiz" element={<QuizPage />} />
             <Route path="doubts" element={<ChatPage />} />
+            <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
 
@@ -137,6 +139,7 @@ export default function App() {
             <Route path="reviews" element={<TutorReviews />} />
             <Route path="courses/:courseId/quiz" element={<TutorQuiz />} />
             <Route path="doubts" element={<ChatPage />} />
+            <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
 
@@ -148,6 +151,7 @@ export default function App() {
             <Route path="tutors" element={<AdminTutors />} />
             <Route path="courses" element={<AdminCourses />} />
             <Route path="approvals" element={<AdminCourseApprovals />} />
+            <Route path="settings" element={<ProfilePage />} />
           </Route>
         </Route>
 
