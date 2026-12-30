@@ -18,6 +18,7 @@ import {
   Menu,
   LogOut,
   X,
+  Ticket,
 } from "lucide-react";
 import { logoutUser } from "../auth/authApi";
 import Avatar from "../../components/Avatar";
@@ -29,6 +30,7 @@ const NAV = [
   { label: "User Management", icon: Users, to: "/admin/users" },
   { label: "Instructor Management", icon: BadgeCheck, to: "/admin/tutors" },
   { label: "Course Management", icon: BookOpen, to: "/admin/courses" },
+
   {
     label: "Course Approvals",
     icon: Gavel,
@@ -36,6 +38,7 @@ const NAV = [
     badge: true,
   },
   { label: "Category Management", icon: Shapes, to: "/admin/categories" },
+  { label: "Coupons & Offers", icon: Ticket, to: "/admin/coupons" },
   { label: "Reviews & Reports", icon: Flag },
   { label: "Transactions", icon: Banknote },
   { label: "Commission Settings", icon: Percent },

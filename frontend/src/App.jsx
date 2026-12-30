@@ -33,6 +33,7 @@ import ChatProvider from "./features/chat/ChatProvider";
 import ChatPage from "./features/chat/ChatPage";
 import ProfilePage from "./features/profile/ProfilePage";
 import Wishlist from "./features/student/Wishlist";
+import AdminCoupons from "./features/admin/AdminCoupons";
 
 // function Landing() {
 //   return (
@@ -154,6 +155,7 @@ export default function App() {
             <Route path="courses" element={<AdminCourses />} />
             <Route path="approvals" element={<AdminCourseApprovals />} />
             <Route path="settings" element={<ProfilePage />} />
+            <Route path="coupons" element={<AdminCoupons />} />
           </Route>
         </Route>
 

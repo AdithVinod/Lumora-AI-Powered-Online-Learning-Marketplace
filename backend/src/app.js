@@ -23,7 +23,7 @@ import studentQuizRoutes from './routes/studentQuizRoutes.js';
 import doubtRoutes from './routes/doubtRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import wishlistRoutes from './routes/wishlistRoutes.js';
-
+import { adminCouponRoutes, studentCouponRoutes } from './routes/couponRoutes.js';
 
 const app = express();
 
@@ -47,6 +47,8 @@ app.use('/api/student/quizzes', studentQuizRoutes);
 app.use('/api/doubts', doubtRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/student/wishlist', wishlistRoutes);
+app.use('/api/admin/coupons', adminCouponRoutes);
+app.use('/api/student/coupons', studentCouponRoutes);
 
 app.use(cookieParser());
 
