@@ -19,6 +19,12 @@ export const enroll = async (req, res, next) => {
       return res.status(400).json({ message: 'You cannot enroll in your own course' });
     }
 
+     // Paid courses can only be enrolled through checkout
+    if (course.price > 0) {
+      return res.status(402).json({ message: 'This course requires payment' });
+    }
+
+
     // The unique (student, course) index rejects a second enrollment, even from a double click
     try {
       const enrollment = await Enrollment.create({

@@ -224,6 +224,13 @@ export default function StudentHome() {
                     >
                       Go to My Learning
                     </Link>
+                  ) : c.price > 0 ? (
+                    <Link
+                      to={`/student/checkout/${c._id}`}
+                      className="mt-2 rounded-xl bg-[#123C35] px-4 py-2 text-center text-sm font-semibold text-white hover:bg-[#168568]"
+                    >
+                      Buy now
+                    </Link>
                   ) : (
                     <button
                       onClick={() => enroll(c)}

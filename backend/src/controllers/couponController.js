@@ -70,7 +70,7 @@ export const deleteCoupon = async (req, res, next) => {
 };
 
 // A course this student can actually buy, or null
-const buyableCourse = async (courseId, studentId) => {
+export const buyableCourse = async (courseId, studentId) => {
   if (!mongoose.isValidObjectId(courseId)) return null;
   const course = await Course.findOne({ _id: courseId, status: 'approved', price: { $gt: 0 } });
   if (!course || (await Enrollment.exists({ course: courseId, student: studentId }))) return null;

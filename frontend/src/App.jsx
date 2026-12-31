@@ -34,6 +34,9 @@ import ChatPage from "./features/chat/ChatPage";
 import ProfilePage from "./features/profile/ProfilePage";
 import Wishlist from "./features/student/Wishlist";
 import AdminCoupons from "./features/admin/AdminCoupons";
+import Checkout from "./features/student/Checkout";
+import Receipt from "./features/student/Receipt";
+import PurchaseHistory from "./features/student/PurchaseHistory";
 
 // function Landing() {
 //   return (
@@ -127,6 +130,9 @@ export default function App() {
             <Route path="doubts" element={<ChatPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="wishlist" element={<Wishlist />} />
+            <Route path="checkout/:courseId" element={<Checkout />} />
+            <Route path="receipt/:paymentId" element={<Receipt />} />
+            <Route path="purchases" element={<PurchaseHistory />} />
           </Route>
         </Route>
 

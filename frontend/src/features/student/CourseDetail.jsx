@@ -239,6 +239,13 @@ export default function CourseDetail() {
             >
               Go to course
             </Link>
+          ) : course.price > 0 ? (
+            <Link
+              to={`/student/checkout/${course._id}`}
+              className="block rounded-xl bg-[#123C35] px-4 py-3 text-center font-semibold text-white hover:bg-[#168568]"
+            >
+              Buy now
+            </Link>
           ) : (
             <button
               onClick={enroll}

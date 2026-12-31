@@ -11,6 +11,7 @@ const paymentSchema = new mongoose.Schema(
     status: { type: String, enum: ['created', 'paid', 'failed'], default: 'created' },
     razorpayOrderId: { type: String, index: true },
     razorpayPaymentId: String,
+    paidAt: Date,
   },
   { timestamps: true }
 );

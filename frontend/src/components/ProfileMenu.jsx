@@ -15,7 +15,7 @@ const MENUS = {
     [{ label: "Messages", to: "/student/doubts", unread: true }],
     [
       { label: "Account settings", to: "/student/profile" },
-      { label: "Purchase history" },
+      { label: "Purchase history", to: "/student/purchases" },
     ],
   ],
   tutor: [
